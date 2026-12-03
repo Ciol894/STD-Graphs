@@ -1,0 +1,12 @@
+# Environnement d'EXÉCUTION : paquets Python chargés dans le navigateur de l'utilisateur.
+# Lu automatiquement par "voici build" (doit rester à la racine du dépôt).
+name: std-graphs
+channels:
+  - https://repo.prefix.dev/emscripten-forge-dev
+  - https://repo.prefix.dev/conda-forge
+dependencies:
+  - xeus-python
+  - ipywidgets >=8.1,<9
+  - numpy
+  - pandas
+  - plotly >=6.1

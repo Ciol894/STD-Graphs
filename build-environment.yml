@@ -1,0 +1,11 @@
+# Environnement de CONSTRUCTION du site (sur les serveurs GitHub, pas dans le navigateur).
+# ipywidgets et plotly sont nécessaires ici pour embarquer leurs extensions d'affichage dans le site.
+name: build-env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - voici >=0.10
+  - ipywidgets >=8.1,<9
+  - plotly >=6.1
