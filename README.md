@@ -5,7 +5,7 @@ Application web (Voici + GitHub Pages) qui trace, à partir de l'export CSV hora
 - les apports internes et solaires empilés d'une zone ;
 - un export automatique de séries de graphiques (planche d'images).
 
-Python tourne entièrement dans le navigateur : aucun serveur, aucun fichier envoyé.
+Python tourne entièrement dans le navigateur : aucun serveur, aucun fichier envoyé, tout reste local.
 
 ## Contenu du dépôt
 
