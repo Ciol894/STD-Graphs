@@ -1,66 +1,149 @@
-# Graphiques STD – Pléiades (v4.3)
+# STD Graphs
 
-Application web (Voici + GitHub Pages) qui trace, à partir de l'export CSV horaire de Pléiades STD :
-- les températures opératives de zones (avec la température extérieure), filtrées par groupe / niveau / orientation ;
-- les apports internes et solaires empilés d'une zone ;
-- un export automatique de séries de graphiques (planche d'images).
+Outil de mise en forme des résultats de **simulation thermique dynamique (STD) Pléiades**.
+Il lit l'export CSV horaire par zone et produit des graphiques prêts à insérer dans un rapport
+(températures, puissances, apports, humidité, distribution de l'inconfort).
 
-Python tourne entièrement dans le navigateur : aucun serveur, aucun fichier envoyé, tout reste local.
-## Lien de la page
-[https://ciol894.github.io/STD-Graphs/](https://ciol894.github.io/STD-Graphs/)
-## Contenu du dépôt
+L'outil est un notebook Jupyter avec une interface à boutons : **aucune ligne de code à écrire**.
 
+> 🔗 **Version en ligne** : `https://<compte>.github.io/<depot>/` *(à compléter)*
+
+---
+
+## Sommaire
+- [Utilisation rapide](#utilisation-rapide)
+- [Fonctionnalités](#fonctionnalités)
+- [Préparer l'export Pléiades](#préparer-lexport-pléiades)
+- [Utilisation en local](#utilisation-en-local)
+- [Déploiement GitHub Pages](#déploiement-github-pages)
+- [Limites connues](#limites-connues)
+- [Structure du notebook](#structure-du-notebook)
+
+---
+
+## Utilisation rapide
+
+1. Ouvrir la version en ligne (ou le notebook en local).
+2. **Importer** le CSV horaire Pléiades : le chargement démarre dès que le fichier est choisi.
+3. **1 · Modèle** : choisir un graphique (*Confort d'été*, *Bilan d'apports*, *Distribution de l'inconfort*…).
+4. **2 · Zones** : sélectionner les zones (clic sur les tuiles ou filtres Groupes / Niveaux / Orientations).
+5. **3 · Période** : semaine la plus chaude, la plus froide, période personnalisée ou année complète.
+6. Cliquer sur **TRACER LE GRAPHIQUE**, puis télécharger l'image (**PNG / JPEG / SVG**).
+
+🔒 **Confidentialité** : en ligne comme en local, le fichier est traité **dans votre navigateur ou sur votre PC**.
+Rien n'est envoyé sur un serveur. En contrepartie, rien n'est conservé : pensez à télécharger vos images et
+votre classement (JSON) avant de fermer la page.
+
+---
+
+## Fonctionnalités
+
+### Modèles de graphiques en un clic
+| Modèle | Contenu |
+|---|---|
+| Confort d'été | T opérative + T extérieure, semaine la plus chaude, zone d'inconfort |
+| Confort d'hiver | T opérative + T extérieure, semaine la plus froide |
+| Bilan d'apports d'une zone | Apports empilés (couleurs chaudes) + T opérative |
+| Besoins clim / chauffage mensuels | Énergie par mois (Wh), en histogramme |
+| Humidité | HR (axe gauche) + T opérative (axe droit) |
+| Distribution de l'inconfort | Heures ou degrés-heures au-dessus d'un seuil : un point par zone, violon de distribution, ligne de référence, zone hachurée |
+| Personnalisé | Choix libre des variables, des axes et des aires |
+
+### Variables lues dans l'export
+T extérieure, T opérative, humidité relative, puissances de chauffage et de climatisation, apports solaires nets,
+puissance dissipée, éclairage, occupation, consommation d'éclairage.
+Les variables absentes du fichier ne sont pas proposées.
+
+### Sélection et classement des zones
+- **Mode Sélectionner** : un clic sur une tuile ajoute ou retire la zone. Les filtres **Groupes ET Niveaux ET
+  Orientations** se combinent (ex. *Chambres* + *R+1* + *Sud*).
+- **Mode Classer** : création de groupes libres. Niveaux et orientations sont détectés automatiquement depuis
+  les noms de zones, et modifiables.
+- Sauvegarde et rechargement du classement en **JSON** (réutilisable sur une autre variante du projet).
+
+### Mise en forme
+- Deux axes verticaux, chacun limité à une unité. Variables en **ligne** ou en **aire** (empilées zone par zone).
+- Abscisse **heure / jour / mois**. En jour et en mois, les puissances sont sommées (W → Wh) et tracées en histogramme.
+- **Grille de graphiques** : un petit graphique par zone, même échelle, avec la T extérieure dans chacun.
+- Légende compacte à pastilles, **en bas**, **en haut** ou **à droite**.
+- Grilles horizontale et verticale au choix, cadre fin autour des graphiques, pas de graduation entiers.
+- Styles : *WSP léger* (par défaut), *WSP bandeau noir*, *Sobre*.
+- Titre, sous-titre et bas de page modifiables, sinon générés automatiquement.
+
+### Export automatique
+Génère un **ZIP d'images** : un graphique par groupe, par niveau ou par orientation, avec les réglages de
+l'onglet Graphiques.
+
+---
+
+## Préparer l'export Pléiades
+
+Dans Pléiades, exporter les **résultats horaires détaillés par zone** au format CSV.
+
+L'outil attend :
+- une 1re ligne d'en-tête avec `mois`, `jour`, `heure` puis les grandeurs (`Température (°C)`, `P CLim (W)`…) ;
+- une 2e ligne avec le nom de chaque zone ;
+- une colonne de température extérieure (`Températures` / `extérieure`).
+
+Séparateur `,` ou `;` reconnu automatiquement.
+
+---
+
+## Utilisation en local
+
+Recommandée pour les très gros fichiers ou une utilisation hors connexion.
+
+```bash
+pip install jupyterlab ipywidgets pandas numpy plotly
+jupyter lab
 ```
-.github/workflows/deploy.yml   construction + publication automatique à chaque commit sur main
-build-environment.yml          outils de construction (voici, ipywidgets, plotly)
-environment.yml                paquets chargés dans le navigateur (pandas, numpy, plotly, ipywidgets)
-content/STD_Graphs.ipynb       l'application
-README.md
-.gitignore
-```
 
-## Déploiement
+Ouvrir `STD_Graphs.ipynb`, puis **Run → Run All Cells**.
 
-1. **Créer un dépôt public** sur GitHub (ex. `STD_Graphs`), branche `main`.
-2. **Envoyer les fichiers** en gardant l'arborescence (le dossier `.github/workflows/` est indispensable).
-   Par l'interface web : *Add file → Upload files*, glisser le contenu du dossier dézippé
-   (si `.github` n'apparaît pas, créer le fichier à la main : *Add file → Create new file*, nom
-   `.github/workflows/deploy.yml`, coller le contenu).
-3. **Activer Pages** : *Settings → Pages → Build and deployment → Source : GitHub Actions*.
-4. **Lancer la construction** : faire un commit, ou *Actions → Build and deploy → Run workflow*.
-   Attendre la coche verte (3 à 6 min la première fois).
-5. **Ouvrir l'application** :
-   `https://<utilisateur>.github.io/<depot>/voici/render/STD_Graphs.html`
-   (la racine `https://<utilisateur>.github.io/<depot>/` liste les notebooks disponibles).
+En local, utilisez plutôt **Parcourir… (PC)** ou collez le chemin du fichier : par défaut, JupyterLab
+refuse l'envoi par bouton des fichiers de plus de 10 Mo.
 
-Si l'action échoue à l'étape *Deploy* : *Settings → Environments → github-pages* doit autoriser la branche `main`.
-Si ton dépôt RE2020 a déjà un workflow Voici qui fonctionne, tu peux réutiliser le sien : il suffit d'ajouter
-`plotly` (et `ipywidgets`) dans **les deux** fichiers d'environnement.
+---
 
-## Mise à jour
+## Déploiement GitHub Pages
 
-Remplacer `content/STD_Graphs.ipynb` en gardant le même nom, faire le commit, attendre la coche verte,
-puis recharger la page avec **Ctrl + F5** (sinon le navigateur garde l'ancienne version en cache).
+La version en ligne repose sur **[Voici](https://github.com/voila-dashboards/voici)** : le notebook est
+exécuté dans le navigateur par le noyau `xeus-python`, sans serveur.
 
-## Premier test à faire en ligne
+Chaque `push` sur la branche principale relance l'action GitHub qui construit et publie le site.
 
-1. La page s'ouvre et l'interface apparaît (le premier chargement prend 10 à 30 s).
-2. Import d'un petit CSV, puis du plus gros (PROMEGA, 90 Mo) : noter le temps de chargement.
-3. Tracer un graphique de températures : il doit s'afficher, et l'icône 📷 doit télécharger une image.
-4. Export automatique → *Télécharger la planche d'images* → ouvrir le fichier → *Télécharger toutes les images*.
-5. *Sauvegarder le classement (JSON)* puis le recharger.
+**Conseils pour garder un build rapide :**
+- n'ajouter au dossier publié que le notebook (pas de CSV de test, d'images ni de ZIP) ;
+- enregistrer le notebook **sans sorties** (*Edit → Clear Outputs of All Cells*) ;
+- garder `environment.yml` minimal et figer les versions ;
+- activer `cache-environment: true` dans l'étape `setup-micromamba`.
 
-## Utilisation en local (optionnel)
+⚠️ Dans le code, ne jamais commencer une ligne par les mots `pip` ou `mamba` : le noyau en ligne les
+interprète comme des commandes d'installation.
 
-Le notebook reste utilisable dans JupyterLab (choisir le noyau Python 3 à l'ouverture). Les images
-générées côté Python (ZIP) demandent `pip install -U plotly kaleido` ; en ligne, elles passent par la planche.
+---
 
-## Historique
+## Limites connues
 
-- **v4.3** : version orientée GitHub Pages (rendu Plotly embarqué, planche d'images téléchargeable directement, options locales masquées en ligne).
-- **v4.2** : diagnostic de l'export d'images Python.
-- **v4.1** : compteurs croisés dans les menus Groupes / Niveaux / Orientations.
-- **v4.0** : classement Groupes / Niveaux / Orientations, couleurs modifiables, export automatique.
-- **v3.0** : ordonnée réglable, zone d'inconfort, entrée « Tous ».
-- **v2.0** : tuiles colorées, heures en abscisse.
-- **v1.0** : première version.
+- **Mémoire en ligne** : la lecture a été optimisée (un CSV de 219 Mo testé avec environ 85 Mo de mémoire
+  supplémentaire pendant la lecture, mesure faite en local). En cas d'erreur de mémoire dans le navigateur,
+  recharger la page ou utiliser la version locale.
+- **Police** : les images utilisent la police disponible sur le PC (Source Sans Pro, sinon Segoe UI, sinon Arial).
+- **Occupation** : la sortie Pléiades des apports occupants est en kW malgré le libellé (W) ; l'outil la convertit.
+- **Heures occupées** (distribution de l'inconfort) : approchées par « apports occupants > 0 ».
+
+---
+
+## Structure du notebook
+
+| Cellule | Rôle |
+|---|---|
+| 0 | Mode d'emploi |
+| 1 | Imports, variables lues, palette de couleurs |
+| 2 | Lecture du CSV Pléiades |
+| 3 | Classement des zones (groupes, niveaux, orientations) |
+| 4 | Construction des graphiques (Plotly) et export d'images |
+| 5 | Interface (ipywidgets) |
+| 6 | Lancement de l'interface |
+
+Pour ajouter une variable : compléter le dictionnaire `VARIABLES` de la cellule 1.
